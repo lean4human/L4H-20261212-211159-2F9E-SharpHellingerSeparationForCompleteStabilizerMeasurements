@@ -9,5 +9,35 @@
   "harness_revision": "cf9d775bf15aa5f62dc9b0f89fcf0de95401c122",
   "repository": "lean4human/L4H-20261212-211159-2F9E-SharpHellingerSeparationForCompleteStabilizerMeasurements",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer $n\\ge 2$, does the complete $n$-qubit stabilizer measurement $\\mathcal M_n$ satisfy\n\\[\n\\kappa(\\mathcal M_n)=\\frac13,\\qquad\n\\kappa(\\mathcal M_n)=\\inf_{\\rho\\ne\\sigma}\\frac{H^2(p_\\rho,p_\\sigma)}{\\epsilon(\\rho,\\sigma)},\n\\]\nwhere the infimum ranges over distinct pure states? Proposition Six and Equation Sixty give $\\kappa(\\mathcal M_n)\\le 1/3$. The missing direction is the uniform lower bound\n\\[\nH^2(p_\\rho,p_\\sigma)\\ge \\frac13\\,\\epsilon(\\rho,\\sigma)\n\\]\nfor every pair of pure states in each such dimension. A pair with a smaller ratio in any one dimension would give a negative answer.\n\nFor one qubit the equality follows from Proposition Twelve and the coincidence of the extremal three-design and stabilizer measurements in Figure Seven. For $d=4,8$, the authors' numerical searches found ratios above $1/3$ that approach it at small infidelity. The question concerns global separation at arbitrary infidelity for the complete measurement in each dimension.",
+          "title": "Is one third the sharp Hellinger separation coefficient for complete multiqubit stabilizer measurements?",
+          "value": "The equality would give the exact global separation coefficient, uniformly over pure state pairs, for a fixed measurement used in quantum tomography. It would sharpen the bound available from the three-design property alone in every multiqubit dimension."
+        },
+        "zh": {
+          "statement": "对每个整数 $n\\ge 2$，完整的 $n$ 量子比特稳定子测量 $\\mathcal M_n$ 是否满足\n\\[\n\\kappa(\\mathcal M_n)=\\frac13,\\qquad\n\\kappa(\\mathcal M_n)=\\inf_{\\rho\\ne\\sigma}\\frac{H^2(p_\\rho,p_\\sigma)}{\\epsilon(\\rho,\\sigma)}\n\\]\n其中下确界取遍所有不同纯态对？命题六和式六十给出 $\\kappa(\\mathcal M_n)\\le 1/3$。所缺的方向是在每个这样的维数中，对任意纯态对证明统一下界\n\\[\nH^2(p_\\rho,p_\\sigma)\\ge \\frac13\\,\\epsilon(\\rho,\\sigma)\n\\]\n只要在其中一个维数找到比值更小的纯态对，就能给出否定答案。\n\n单量子比特情形由命题十二及图七中极值三阶设计测量与稳定子测量重合推出。作者在 $d=4,8$ 的数值搜索中所得比值高于 $1/3$，并在不保真度较小时逼近该值。本题求完整测量在每个维数中对任意不保真度的全局分离系数。",
+          "title": "三分之一是完整多量子比特稳定子测量的最优 Hellinger 分离系数吗？",
+          "value": "确定该等式可以给出量子态层析中这一固定测量对所有纯态对的精确全局分离系数，并在每个多量子比特维数中改进仅凭三阶设计性质得到的下界。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Zhiyao Yang",
+          "Bowen Xiao",
+          "Huangjun Zhu"
+        ],
+        "locator": "Printed page twelve, Section Five, subsection A, the paragraph on Figure Seven following Equation Sixty-Five.",
+        "path": "README.md",
+        "prior_credit": "Yang, Xiao and Zhu establish the Fisher floor and hence the upper bound, and settle the one-qubit case by their sharp result for three-designs. Their searches in dimensions four and eight motivate the proposed equality.",
+        "revision": "835087ee98ec1da8f8bd8f4cda5104765bb4368e",
+        "sha256": "9a0d96ccb6aeaa3846635dc54f5d442956e7484c292024e0ef5dbe6cf6b09f81"
+      },
+      "state": "preparing",
+      "target_digest": "12ae85dc8dc3dd24efd7722d07c0cd9f038361267b80ead9bf95559811d036a5"
+    }
+  }
 }
