@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The first open case has two qubits and dimension four. The paper settles the one-qubit case using Proposition Twelve and Figure Seven.",
+      "clause": "multiqubit-domain",
+      "conclusion": "The proposed coefficient of one third is required in each dimension covered by the universal quantifier.",
+      "definitions": "The basis of bit strings has dimension two to the qubit count and its complex kets identify the tensor power in the paper.",
+      "dependencies": "The bit-string coordinate realization uses the finite function type over two symbols. The open range comes from the paragraph after Equation Sixty-Five.",
+      "hypotheses": "The input number is integral and at least two. The measurement is the complete stabilizer measurement for that number of qubits.",
+      "nonvacuity": "Two qubits give a four-dimensional Hilbert space. Every larger dimension in scope also contains distinct pure states.",
+      "quantifiers": "The goal quantifies over every natural number of qubits at least two and fixes a single complete measurement at each such number.",
+      "scope_and_credit": "Yang, Xiao and Zhu pose the uniform multiqubit question in Section Five, subsection A of the first arXiv version.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Tuples whose common positive eigenspace is zero or has dimension greater than one are excluded by trace. Different tuples for a single eigenspace produce the same outcome.",
+      "clause": "complete-stabilizer-outcomes",
+      "conclusion": "The resulting finite set is the set of distinct stabilizer projectors. Each stabilizer ray has a presentation by a maximal commuting set of independent Pauli labels with its eigenvalue signs incorporated.",
+      "definitions": "Each signed Pauli uses the Hermitian single-qubit representatives. For commuting factors, the product of their positive eigenspace projectors projects onto their joint eigenspace. Trace one selects precisely rank-one results and the finite set image identifies coincident matrices.",
+      "dependencies": "Section Two, subsection B identifies the Clifford orbit with stabilizer joint eigenspaces. Appendix D, second subsection gives the Hermitian Pauli representatives and sign convention.",
+      "hypotheses": "Within each tuple the operators commute pairwise and the joint projection has trace one. Because the operators are Hermitian involutions, their common positive eigenspace is computed by the displayed product.",
+      "nonvacuity": "The single-site Pauli Z operators on all qubits commute and their joint positive eigenspace is the span of the all-zero computational ket.",
+      "quantifiers": "For each qubit count the construction ranges over every tuple of that many signed tensor-product Pauli operators and checks every pair for commutation.",
+      "scope_and_credit": "The paper fixes the equal-weight ensemble of distinct stabilizer projectors in Section Three, subsection C. The tuple enumeration represents that same ensemble in Lean.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An input orthogonal to an outcome ray has Born probability zero. The square root in the Hellinger definition is defined at that outcome.",
+      "clause": "born-probabilities",
+      "conclusion": "The expressions give exactly the paper's Born probabilities for the fixed complete stabilizer measurement. Their sum is one from the first design moment.",
+      "definitions": "The effect is the projector scaled by dimension divided by the number of projectors. Lean pulls this real scalar outside the real part of the trace of the projector times the input density matrix.",
+      "dependencies": "The Born trace rule is in Section Two, subsection A. The ensemble is a three-design by subsection B, and Section Three, subsection C supplies the effect and cardinality.",
+      "hypotheses": "The stabilizer ensemble is complete and equally weighted. The pure-state probabilities in the target are evaluated on unit kets.",
+      "nonvacuity": "The computational stabilizer projector occurs among the outcomes, so the cardinality in the weight is positive. Its Born probability at its own state is the positive effect weight.",
+      "quantifiers": "Each distinct stabilizer projector contributes one outcome. At each outcome the probability is evaluated for the given pure input state.",
+      "scope_and_credit": "Yang, Xiao and Zhu define the complete measurement used here. The weight is fixed by their outcome set and the dimension.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Coincident pure states give infidelity zero, including different unit representatives of the same ray. Orthogonal states give infidelity one.",
+      "clause": "pure-states-and-infidelity",
+      "conclusion": "The Lean denominator agrees with the paper's pure-state infidelity, and the strict positivity test gives the exact domain for dividing by it.",
+      "definitions": "The outer product of a ket with its conjugate is its density matrix. For unit kets the trace of the product of density matrices is the real squared overlap. Lean subtracts its real part from one.",
+      "dependencies": "Section Two, subsection A defines pure states as unit-ket projectors, and Section Five, subsection A uses one minus the trace overlap as infidelity.",
+      "hypotheses": "Both dot products of the ket with its conjugate equal one. Strictly positive infidelity excludes pairs that differ only by a global phase.",
+      "nonvacuity": "Two different computational basis vectors give unit kets with orthogonal projectors and produce a ratio with denominator one.",
+      "quantifiers": "The ratio set ranges over all pairs of complex unit kets with strictly positive pure-state infidelity, which covers all ordered pairs of distinct rank-one pure-state projectors.",
+      "scope_and_credit": "The formalization uses the paper's pure-state domain and quantum infidelity. Its quantifiers cover arbitrary pure inputs for the fixed measurement.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero probabilities are legal and contribute the corresponding squared difference of square roots. Equal distributions give a zero sum.",
+      "clause": "hellinger-square",
+      "conclusion": "The resulting real expression is exactly the squared Hellinger distance in the paper, with coefficient one multiplying the sum.",
+      "definitions": "Each summand is the square of the difference of the two nonnegative square roots of the Born probabilities. The finite sum has the normalization of Equation Fifty.",
+      "dependencies": "Equation Fifty fixes the distance normalization. The trace expression and the complete set of projectors supply the indexed probabilities for the sum.",
+      "hypotheses": "The distributions use the same finite set of complete stabilizer outcomes. Born probabilities are nonnegative for the pure-state inputs and positive measurement effects.",
+      "nonvacuity": "The complete outcome set contains the all-zero stabilizer projector. Two orthogonal computational basis inputs have differing probabilities for that outcome.",
+      "quantifiers": "The Hellinger square is evaluated for each state pair by summing over every outcome of their common complete measurement.",
+      "scope_and_credit": "The normalization is the one expressly recorded by Yang, Xiao and Zhu in Section Five, subsection A.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A coincident pair satisfies the stated inequality with both sides zero and is excluded from the ratio set. The infimum remains meaningful when approached only as a limit of distinct-pair ratios.",
+      "clause": "sharp-separation",
+      "conclusion": "The positive claim is equality of the coefficient with one third. Given the known upper bound, its missing direction is the uniform lower bound. One admissible ratio below one third in a dimension in scope disproves it.",
+      "definitions": "The admissible set consists exactly of the paper's squared Hellinger distance divided by positive pure-state infidelity at the fixed complete measurement. Being its greatest lower bound expresses the infimum in Equation Fifty-Six.",
+      "dependencies": "Equation Fifty-Six defines the infimum. Proposition Six and Equation Sixty establish the upper direction. Proposition Twelve gives the general three-design baseline and Figure Seven supplies numerical motivation.",
+      "hypotheses": "The target uses unit kets with positive infidelity at a fixed complete measurement. The paper supplies the one-third upper bound by combining Proposition Six with Equation Sixty.",
+      "nonvacuity": "Orthogonal computational states supply an admissible pair, and nonnegativity of the squared distance over the positive denominator bounds the ratio set below.",
+      "quantifiers": "For each number of qubits in scope the claimed value is a lower bound for every admissible ratio and is at least every lower bound for that dimension.",
+      "scope_and_credit": "The authors' searches in dimensions four and eight produce numerical upper estimates. The unresolved direction is their explicit question on page twelve. The nearby odd-order optimality question varies design classes and has a separate registration.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "255f77d52b4489fc6e1d31ffd33758fe0b95d2779f4dbef62b7679c89c92cd68",
+  "repository": "lean4human/L4H-20261212-211159-2F9E-SharpHellingerSeparationForCompleteStabilizerMeasurements",
+  "reviewer_operation": "site-review-6UosfBBAWUGSo4j3s-TGCCwf3w5DNnO2EQPGS7DM2Cc",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The original authors give the fixed equal-weight ensemble and its Fisher floor in Section Three. Section Five defines the unhalved squared distance, the pure-state infidelity, and the infimum over distinct pure states. The paragraph on Figure Seven on printed page twelve records the upper bound of one third and leaves the matching uniform lower bound open in general multiqubit dimensions. Proposition Twelve and Figure Seven settle the one-qubit boundary. The frozen target therefore asks for the sharp coefficient in every remaining dimension using arbitrary distinct pure-state pairs and the infimum interpretation. The neighboring questions about design-order bounds and selected bases concern other quantities or classes.",
+  "source_digest": "9a0d96ccb6aeaa3846635dc54f5d442956e7484c292024e0ef5dbe6cf6b09f81",
+  "target_id": "proposition"
+}
