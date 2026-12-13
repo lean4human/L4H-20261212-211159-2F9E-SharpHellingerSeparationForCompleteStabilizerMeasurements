@@ -1,0 +1,107 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every integer $n\\ge 2$, does the complete $n$-qubit stabilizer measurement $\\mathcal M_n$ satisfy",
+      "id": "multiqubit-domain",
+      "lean_fragment": "/-- The complete multiqubit stabilizer POVM has separation coefficient one third. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n → IsGLB (yangStabilizerRatios n) (1 / 3 : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Set $d=2^n$ and $\\mathcal H=(\\mathbb C^2)^{\\otimes n}$. Let $\\mathrm{Stab}_n$ be the set of distinct rank-one stabilizer projectors on $\\mathcal H$, identifying kets that differ by global phase. These projectors are the Clifford orbit of the projector onto the all-zero computational ket. Equivalently, they are the one-dimensional joint eigenspace projectors of maximal commuting Pauli subgroups. Put $N_n=|\\mathrm{Stab}_n|$. The complete measurement has one outcome per $\\phi\\in\\mathrm{Stab}_n$ with effect $E_\\phi=d\\phi/N_n$.",
+      "id": "complete-stabilizer-outcomes",
+      "lean_fragment": "/-- Matrix entries for the single-qubit Pauli representatives I, X, Y, and Z. -/\nnoncomputable def yangPauliEntry (label : Fin 4) (a b : Fin 2) : ℂ :=\n  if label = 0 then\n    if a = b then 1 else 0\n  else if label = 1 then\n    if a = b then 0 else 1\n  else if label = 2 then\n    if a = b then 0 else if a = 0 then -Complex.I else Complex.I\n  else\n    if a = b then (if a = 0 then 1 else -1) else 0\n\nnoncomputable def yangSignedPauli {n : ℕ} (label : YangSignedPauliLabel n) :\n    YangStabilizerMatrix n :=\n  Matrix.of fun a b =>\n    (if label.1 = true then (-1 : ℂ) else 1) *\n      (∏ j : Fin n, yangPauliEntry (label.2 j) (a j) (b j))\n\n/-- For commuting generators, this product projects onto the common positive eigenspace. -/\nnoncomputable def yangJointPauliProjector {n : ℕ}\n    (generators : Fin n → YangSignedPauliLabel n) : YangStabilizerMatrix n :=\n  let factors : List (YangStabilizerMatrix n) :=\n    List.ofFn fun i : Fin n => (1 / 2 : ℂ) • (1 + yangSignedPauli (generators i))\n  factors.foldl (fun P Q => P * Q) 1\n\n/-- All distinct rank-one joint eigenspace projectors of commuting signed Pauli generators. -/\nnoncomputable def yangStabilizerProjectors (n : ℕ) : Finset (YangStabilizerMatrix n) := by\n  classical\n  let allGenerators : Finset (Fin n → YangSignedPauliLabel n) := Finset.univ\n  let validGenerators := allGenerators.filter fun generators =>\n    (∀ i j : Fin n,\n      yangSignedPauli (generators i) * yangSignedPauli (generators j) =\n        yangSignedPauli (generators j) * yangSignedPauli (generators i)) ∧\n      Matrix.trace (yangJointPauliProjector generators) = 1\n  exact validGenerators.image (fun generators => yangJointPauliProjector generators)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Set $d=2^n$ and $\\mathcal H=(\\mathbb C^2)^{\\otimes n}$. Let $\\mathrm{Stab}_n$ be the set of distinct rank-one stabilizer projectors on $\\mathcal H$, identifying kets that differ by global phase. These projectors are the Clifford orbit of the projector onto the all-zero computational ket. Equivalently, they are the one-dimensional joint eigenspace projectors of maximal commuting Pauli subgroups. Put $N_n=|\\mathrm{Stab}_n|$. The complete measurement has one outcome per $\\phi\\in\\mathrm{Stab}_n$ with effect $E_\\phi=d\\phi/N_n$.\n\nA pure state is a projector $\\rho=|\\psi\\rangle\\langle\\psi|$ for a unit ket $|\\psi\\rangle$. For pure states $\\rho,\\sigma$, define Born probabilities, infidelity and squared Hellinger distance by\n\\[\n\\begin{aligned}\np_\\rho(\\phi)&=\\operatorname{tr}(E_\\phi\\rho),\\\\",
+      "id": "born-probabilities",
+      "lean_fragment": "noncomputable def yangStabilizerBorn {n : ℕ} (x : YangStabilizerKet n)\n    (projector : YangStabilizerMatrix n) : ℝ :=\n  ((2 : ℝ) ^ n / ((yangStabilizerProjectors n).card : ℝ)) *\n    (Matrix.trace (projector * yangStabilizerDensity x)).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A pure state is a projector $\\rho=|\\psi\\rangle\\langle\\psi|$ for a unit ket $|\\psi\\rangle$. For pure states $\\rho,\\sigma$, define Born probabilities, infidelity and squared Hellinger distance by\n\\[\n\\begin{aligned}\np_\\rho(\\phi)&=\\operatorname{tr}(E_\\phi\\rho),\\\\\n\\epsilon(\\rho,\\sigma)&=1-\\operatorname{tr}(\\rho\\sigma),\\\\\nH^2(p_\\rho,p_\\sigma)&=\\sum_{\\phi\\in\\mathrm{Stab}_n}\n   \\bigl(\\sqrt{p_\\rho(\\phi)}-\\sqrt{p_\\sigma(\\phi)}\\bigr)^2.\n\\end{aligned}\n\\]\nThis is the convention without a factor of one half. The distinctness of the pure states ensures a positive denominator.",
+      "id": "pure-states-and-infidelity",
+      "lean_fragment": "noncomputable def yangStabilizerDensity {n : ℕ} (x : YangStabilizerKet n) :\n    YangStabilizerMatrix n :=\n  Matrix.vecMulVec x (star x)\n\nnoncomputable def yangStabilizerBorn {n : ℕ} (x : YangStabilizerKet n)\n    (projector : YangStabilizerMatrix n) : ℝ :=\n  ((2 : ℝ) ^ n / ((yangStabilizerProjectors n).card : ℝ)) *\n    (Matrix.trace (projector * yangStabilizerDensity x)).re\n\nnoncomputable def yangStabilizerInfidelity {n : ℕ} (x y : YangStabilizerKet n) : ℝ :=\n  1 - (Matrix.trace (yangStabilizerDensity x * yangStabilizerDensity y)).re\n\n/-- Equation fifty uses the squared Hellinger distance without a factor of one half. -/\nnoncomputable def yangStabilizerHellingerSq {n : ℕ} (x y : YangStabilizerKet n) : ℝ :=\n  ∑ projector ∈ yangStabilizerProjectors n,\n    (Real.sqrt (yangStabilizerBorn x projector) - Real.sqrt (yangStabilizerBorn y projector)) ^ 2\n\n/-- The ratios in equation fifty-six for distinct pure states of the fixed measurement. -/\ndef yangStabilizerRatios (n : ℕ) : Set ℝ :=\n  {r | ∃ x y : YangStabilizerKet n,\n    star x ⬝ᵥ x = 1 ∧ star y ⬝ᵥ y = 1 ∧ 0 < yangStabilizerInfidelity x y ∧\n      r = yangStabilizerHellingerSq x y / yangStabilizerInfidelity x y}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A pure state is a projector $\\rho=|\\psi\\rangle\\langle\\psi|$ for a unit ket $|\\psi\\rangle$. For pure states $\\rho,\\sigma$, define Born probabilities, infidelity and squared Hellinger distance by\n\\[\n\\begin{aligned}\np_\\rho(\\phi)&=\\operatorname{tr}(E_\\phi\\rho),\\\\\n\\epsilon(\\rho,\\sigma)&=1-\\operatorname{tr}(\\rho\\sigma),\\\\\nH^2(p_\\rho,p_\\sigma)&=\\sum_{\\phi\\in\\mathrm{Stab}_n}\n   \\bigl(\\sqrt{p_\\rho(\\phi)}-\\sqrt{p_\\sigma(\\phi)}\\bigr)^2.\n\\end{aligned}\n\\]\nThis is the convention without a factor of one half. The distinctness of the pure states ensures a positive denominator.",
+      "id": "hellinger-square",
+      "lean_fragment": "/-- Equation fifty uses the squared Hellinger distance without a factor of one half. -/\nnoncomputable def yangStabilizerHellingerSq {n : ℕ} (x y : YangStabilizerKet n) : ℝ :=\n  ∑ projector ∈ yangStabilizerProjectors n,\n    (Real.sqrt (yangStabilizerBorn x projector) - Real.sqrt (yangStabilizerBorn y projector)) ^ 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every integer $n\\ge 2$, does the complete $n$-qubit stabilizer measurement $\\mathcal M_n$ satisfy\n\\[\n\\kappa(\\mathcal M_n)=\\frac13,\\qquad\n\\kappa(\\mathcal M_n)=\\inf_{\\rho\\ne\\sigma}\\frac{H^2(p_\\rho,p_\\sigma)}{\\epsilon(\\rho,\\sigma)},\n\\]\nwhere the infimum ranges over distinct pure states? Proposition Six and Equation Sixty give $\\kappa(\\mathcal M_n)\\le 1/3$. The missing direction is the uniform lower bound\n\\[\nH^2(p_\\rho,p_\\sigma)\\ge \\frac13\\,\\epsilon(\\rho,\\sigma)\n\\]\nfor every pair of pure states in each such dimension. A pair with a smaller ratio in any one dimension would give a negative answer.\n\nFor one qubit the equality follows from Proposition Twelve and the coincidence of the extremal three-design and stabilizer measurements in Figure Seven. For $d=4,8$, the authors' numerical searches found ratios above $1/3$ that approach it at small infidelity. The question concerns global separation at arbitrary infidelity for the complete measurement in each dimension.",
+      "id": "sharp-separation",
+      "lean_fragment": "/-- The ratios in equation fifty-six for distinct pure states of the fixed measurement. -/\ndef yangStabilizerRatios (n : ℕ) : Set ℝ :=\n  {r | ∃ x y : YangStabilizerKet n,\n    star x ⬝ᵥ x = 1 ∧ star y ⬝ᵥ y = 1 ∧ 0 < yangStabilizerInfidelity x y ∧\n      r = yangStabilizerHellingerSq x y / yangStabilizerInfidelity x y}\n\n/-- The complete multiqubit stabilizer POVM has separation coefficient one third. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n → IsGLB (yangStabilizerRatios n) (1 / 3 : ℝ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-835087ee98ec1da8f8bd8f4cda5104765bb4368e",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target formulates the authors' question as a greatest lower bound of one third for the pure-state ratios in every dimension with at least two qubits. It keeps the complete measurement and the original normalization of the squared Hellinger distance.",
+      "credit": "Zhiyao Yang, Bowen Xiao and Huangjun Zhu pose this question and derive the upper bound from the Fisher floor. Their sharp three-design bound settles the one-qubit case, and their numerical searches motivate the proposed multiqubit equality. Their paper also credits Wanqing Li and Jiaxin Liu with an independent derivation of the exact Fisher floor.",
+      "motivation": "A fixed complete stabilizer measurement is used to extract information from an unknown pure quantum state. Its sharp Hellinger separation coefficient quantifies how well its output distributions distinguish pairs of pure states uniformly, which is relevant to state reconstruction and discrimination.",
+      "statement": "For every integer $n\\ge 2$, does the complete $n$-qubit stabilizer measurement $\\mathcal M_n$ satisfy\n\\[\n\\kappa(\\mathcal M_n)=\\frac13,\\qquad\n\\kappa(\\mathcal M_n)=\\inf_{\\rho\\ne\\sigma}\\frac{H^2(p_\\rho,p_\\sigma)}{\\epsilon(\\rho,\\sigma)},\n\\]\nwhere the infimum ranges over distinct pure states? Proposition Six and Equation Sixty give $\\kappa(\\mathcal M_n)\\le 1/3$. The missing direction is the uniform lower bound\n\\[\nH^2(p_\\rho,p_\\sigma)\\ge \\frac13\\,\\epsilon(\\rho,\\sigma)\n\\]\nfor every pair of pure states in each such dimension. A pair with a smaller ratio in any one dimension would give a negative answer.\n\nFor one qubit the equality follows from Proposition Twelve and the coincidence of the extremal three-design and stabilizer measurements in Figure Seven. For $d=4,8$, the authors' numerical searches found ratios above $1/3$ that approach it at small infidelity. The question concerns global separation at arbitrary infidelity for the complete measurement in each dimension.",
+      "title": "Is one third the sharp Hellinger separation coefficient for complete multiqubit stabilizer measurements?"
+    },
+    "zh": {
+      "contribution": "冻结目标将作者的问题表述为纯态比值集合的最大下界等于三分之一，覆盖至少两个量子比特的每个维数，并沿用完整测量及原文平方 Hellinger 距离的归一化。",
+      "credit": "Zhiyao Yang、Bowen Xiao 和 Huangjun Zhu 提出该问题，并由 Fisher 下限推出上界。他们的三阶设计锐界解决了单量子比特情形，数值搜索为多量子比特等式提供动机。原文也记载 Wanqing Li 和 Jiaxin Liu 独立推导了精确 Fisher 下限。",
+      "motivation": "完整稳定子测量可用于从未知纯态提取信息。最优 Hellinger 分离系数衡量固定测量的输出分布对所有纯态对的统一区分能力，可用于量子态判别与重建。",
+      "statement": "对每个整数 $n\\ge 2$，完整的 $n$ 量子比特稳定子测量 $\\mathcal M_n$ 是否满足\n\\[\n\\kappa(\\mathcal M_n)=\\frac13,\\qquad\n\\kappa(\\mathcal M_n)=\\inf_{\\rho\\ne\\sigma}\\frac{H^2(p_\\rho,p_\\sigma)}{\\epsilon(\\rho,\\sigma)}\n\\]\n其中下确界取遍所有不同纯态对？命题六和式六十给出 $\\kappa(\\mathcal M_n)\\le 1/3$。所缺的方向是在每个这样的维数中，对任意纯态对证明统一下界\n\\[\nH^2(p_\\rho,p_\\sigma)\\ge \\frac13\\,\\epsilon(\\rho,\\sigma)\n\\]\n只要在其中一个维数找到比值更小的纯态对，就能给出否定答案。\n\n单量子比特情形由命题十二及图七中极值三阶设计测量与稳定子测量重合推出。作者在 $d=4,8$ 的数值搜索中所得比值高于 $1/3$，并在不保真度较小时逼近该值。本题求完整测量在每个维数中对任意不保真度的全局分离系数。",
+      "title": "三分之一是完整多量子比特稳定子测量的最优 Hellinger 分离系数吗？"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-211159-2F9E-SharpHellingerSeparationForCompleteStabilizerMeasurements",
+  "review_scope": {
+    "boundary_cases": "The one-qubit coefficient is already one third by the sharp three-design bound. Coincident projectors give a tautological inequality and are excluded from the ratio set. Zero Born probabilities are included in the distance.",
+    "correspondence": {
+      "conclusion": "For each dimension the infimum of the pure-state ratios is one third. This is equivalent to the missing uniform lower bound using the upper bound already proved in the paper.",
+      "correspondence": "The Lean ratio set encodes all admissible pairs and the greatest lower bound expresses their infimum. Signed commuting Pauli generators enumerate the fixed outcome ensemble and the finite set image deduplicates the projectors.",
+      "definitions": "The frozen target uses the complete equal-weight stabilizer projectors, the Born trace, pure-state infidelity, and the unhalved squared Hellinger distance specified by the paper.",
+      "hypotheses": "The domain consists of at least two qubits and all pairs of pure states. Distinct pure-state projectors are required when forming the ratios.",
+      "reviewer": "site-review-6UosfBBAWUGSo4j3s-TGCCwf3w5DNnO2EQPGS7DM2Cc",
+      "scope": "The source question fixes the complete multiqubit stabilizer measurement. The paper's separate questions on higher odd-order Hellinger guarantees, even-order Fisher guarantees and selected stabilizer bases have different domains and quantities.",
+      "source_statement": "The paragraph discussing Figure Seven on printed page twelve proposes one third for the complete stabilizer measurement and identifies the uniform lower bound as unresolved in general multiqubit dimensions."
+    },
+    "dependencies": "The paper's state and measurement definitions, Proposition Six, Equations Fifty, Fifty-Six and Sixty, and Proposition Twelve supply the correspondence and established bounds. The frozen Lean file imports Mathlib and states the remaining question using its own definitions.",
+    "domains": "The natural number of qubits ranges from two upwards. Each dimension is a power of two and has the finite complex Hilbert space indexed by bit strings. The ratio set ranges over unit kets representing distinct pure states.",
+    "nonvacuity": "The computational stabilizer projector occurs among the outcomes and ensures a nonzero cardinality. Orthogonal computational kets are admissible in every dimension under review and yield positive infidelity.",
+    "preparer": "site-publication-835087ee98ec1da8f8bd8f4cda5104765bb4368e",
+    "reviewer": "site-review-6UosfBBAWUGSo4j3s-TGCCwf3w5DNnO2EQPGS7DM2Cc",
+    "source_sha256": "9a0d96ccb6aeaa3846635dc54f5d442956e7484c292024e0ef5dbe6cf6b09f81",
+    "target_digest": "12ae85dc8dc3dd24efd7722d07c0cd9f038361267b80ead9bf95559811d036a5"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Zhiyao Yang",
+      "Bowen Xiao",
+      "Huangjun Zhu"
+    ],
+    "locator": "Printed page twelve, Section Five, subsection A, the paragraph on Figure Seven following Equation Sixty-Five.",
+    "path": "README.md",
+    "prior_credit": "Yang, Xiao and Zhu establish the Fisher floor and hence the upper bound, and settle the one-qubit case by their sharp result for three-designs. Their searches in dimensions four and eight motivate the proposed equality.",
+    "revision": "835087ee98ec1da8f8bd8f4cda5104765bb4368e",
+    "sha256": "9a0d96ccb6aeaa3846635dc54f5d442956e7484c292024e0ef5dbe6cf6b09f81"
+  },
+  "source_digest": "9a0d96ccb6aeaa3846635dc54f5d442956e7484c292024e0ef5dbe6cf6b09f81",
+  "sources": {
+    "README.md": {
+      "sha256": "9a0d96ccb6aeaa3846635dc54f5d442956e7484c292024e0ef5dbe6cf6b09f81"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators\n\nabbrev YangStabilizerBasis (n : ℕ) := Fin n → Fin 2\nabbrev YangStabilizerKet (n : ℕ) := YangStabilizerBasis n → ℂ\nabbrev YangStabilizerMatrix (n : ℕ) := Matrix (YangStabilizerBasis n) (YangStabilizerBasis n) ℂ\nabbrev YangSignedPauliLabel (n : ℕ) := Bool × (Fin n → Fin 4)\n\n/-- Matrix entries for the single-qubit Pauli representatives I, X, Y, and Z. -/\nnoncomputable def yangPauliEntry (label : Fin 4) (a b : Fin 2) : ℂ :=\n  if label = 0 then\n    if a = b then 1 else 0\n  else if label = 1 then\n    if a = b then 0 else 1\n  else if label = 2 then\n    if a = b then 0 else if a = 0 then -Complex.I else Complex.I\n  else\n    if a = b then (if a = 0 then 1 else -1) else 0\n\nnoncomputable def yangSignedPauli {n : ℕ} (label : YangSignedPauliLabel n) :\n    YangStabilizerMatrix n :=\n  Matrix.of fun a b =>\n    (if label.1 = true then (-1 : ℂ) else 1) *\n      (∏ j : Fin n, yangPauliEntry (label.2 j) (a j) (b j))\n\n/-- For commuting generators, this product projects onto the common positive eigenspace. -/\nnoncomputable def yangJointPauliProjector {n : ℕ}\n    (generators : Fin n → YangSignedPauliLabel n) : YangStabilizerMatrix n :=\n  let factors : List (YangStabilizerMatrix n) :=\n    List.ofFn fun i : Fin n => (1 / 2 : ℂ) • (1 + yangSignedPauli (generators i))\n  factors.foldl (fun P Q => P * Q) 1\n\n/-- All distinct rank-one joint eigenspace projectors of commuting signed Pauli generators. -/\nnoncomputable def yangStabilizerProjectors (n : ℕ) : Finset (YangStabilizerMatrix n) := by\n  classical\n  let allGenerators : Finset (Fin n → YangSignedPauliLabel n) := Finset.univ\n  let validGenerators := allGenerators.filter fun generators =>\n    (∀ i j : Fin n,\n      yangSignedPauli (generators i) * yangSignedPauli (generators j) =\n        yangSignedPauli (generators j) * yangSignedPauli (generators i)) ∧\n      Matrix.trace (yangJointPauliProjector generators) = 1\n  exact validGenerators.image (fun generators => yangJointPauliProjector generators)\n\nnoncomputable def yangStabilizerDensity {n : ℕ} (x : YangStabilizerKet n) :\n    YangStabilizerMatrix n :=\n  Matrix.vecMulVec x (star x)\n\nnoncomputable def yangStabilizerBorn {n : ℕ} (x : YangStabilizerKet n)\n    (projector : YangStabilizerMatrix n) : ℝ :=\n  ((2 : ℝ) ^ n / ((yangStabilizerProjectors n).card : ℝ)) *\n    (Matrix.trace (projector * yangStabilizerDensity x)).re\n\nnoncomputable def yangStabilizerInfidelity {n : ℕ} (x y : YangStabilizerKet n) : ℝ :=\n  1 - (Matrix.trace (yangStabilizerDensity x * yangStabilizerDensity y)).re\n\n/-- Equation fifty uses the squared Hellinger distance without a factor of one half. -/\nnoncomputable def yangStabilizerHellingerSq {n : ℕ} (x y : YangStabilizerKet n) : ℝ :=\n  ∑ projector ∈ yangStabilizerProjectors n,\n    (Real.sqrt (yangStabilizerBorn x projector) - Real.sqrt (yangStabilizerBorn y projector)) ^ 2\n\n/-- The ratios in equation fifty-six for distinct pure states of the fixed measurement. -/\ndef yangStabilizerRatios (n : ℕ) : Set ℝ :=\n  {r | ∃ x y : YangStabilizerKet n,\n    star x ⬝ᵥ x = 1 ∧ star y ⬝ᵥ y = 1 ∧ 0 < yangStabilizerInfidelity x y ∧\n      r = yangStabilizerHellingerSq x y / yangStabilizerInfidelity x y}\n\n/-- The complete multiqubit stabilizer POVM has separation coefficient one third. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n → IsGLB (yangStabilizerRatios n) (1 / 3 : ℝ)\n",
+    "state": "preparing",
+    "target_digest": "12ae85dc8dc3dd24efd7722d07c0cd9f038361267b80ead9bf95559811d036a5"
+  },
+  "target_id": "proposition"
+}

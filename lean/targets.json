@@ -24,6 +24,30 @@
           "value": "确定该等式可以给出量子态层析中这一固定测量对所有纯态对的精确全局分离系数，并在每个多量子比特维数中改进仅凭三阶设计性质得到的下界。"
         }
       },
+      "review": {
+        "boundary_cases": "The one-qubit coefficient is already one third by the sharp three-design bound. Coincident projectors give a tautological inequality and are excluded from the ratio set. Zero Born probabilities are included in the distance.",
+        "correspondence": {
+          "conclusion": "For each dimension the infimum of the pure-state ratios is one third. This is equivalent to the missing uniform lower bound using the upper bound already proved in the paper.",
+          "correspondence": "The Lean ratio set encodes all admissible pairs and the greatest lower bound expresses their infimum. Signed commuting Pauli generators enumerate the fixed outcome ensemble and the finite set image deduplicates the projectors.",
+          "definitions": "The frozen target uses the complete equal-weight stabilizer projectors, the Born trace, pure-state infidelity, and the unhalved squared Hellinger distance specified by the paper.",
+          "hypotheses": "The domain consists of at least two qubits and all pairs of pure states. Distinct pure-state projectors are required when forming the ratios.",
+          "reviewer": "site-review-6UosfBBAWUGSo4j3s-TGCCwf3w5DNnO2EQPGS7DM2Cc",
+          "scope": "The source question fixes the complete multiqubit stabilizer measurement. The paper's separate questions on higher odd-order Hellinger guarantees, even-order Fisher guarantees and selected stabilizer bases have different domains and quantities.",
+          "source_statement": "The paragraph discussing Figure Seven on printed page twelve proposes one third for the complete stabilizer measurement and identifies the uniform lower bound as unresolved in general multiqubit dimensions."
+        },
+        "dependencies": "The paper's state and measurement definitions, Proposition Six, Equations Fifty, Fifty-Six and Sixty, and Proposition Twelve supply the correspondence and established bounds. The frozen Lean file imports Mathlib and states the remaining question using its own definitions.",
+        "domains": "The natural number of qubits ranges from two upwards. Each dimension is a power of two and has the finite complex Hilbert space indexed by bit strings. The ratio set ranges over unit kets representing distinct pure states.",
+        "evidence": {
+          "audit_sha256": "884109aaaa43998d4121cc623d259a6af3556d4b3c72c012dd4686b799115d69",
+          "owner_pull_request": 1,
+          "proposal_sha256": "255f77d52b4489fc6e1d31ffd33758fe0b95d2779f4dbef62b7679c89c92cd68"
+        },
+        "nonvacuity": "The computational stabilizer projector occurs among the outcomes and ensures a nonzero cardinality. Orthogonal computational kets are admissible in every dimension under review and yield positive infidelity.",
+        "preparer": "site-publication-835087ee98ec1da8f8bd8f4cda5104765bb4368e",
+        "reviewer": "site-review-6UosfBBAWUGSo4j3s-TGCCwf3w5DNnO2EQPGS7DM2Cc",
+        "source_sha256": "9a0d96ccb6aeaa3846635dc54f5d442956e7484c292024e0ef5dbe6cf6b09f81",
+        "target_digest": "12ae85dc8dc3dd24efd7722d07c0cd9f038361267b80ead9bf95559811d036a5"
+      },
       "source": {
         "authors": [
           "Zhiyao Yang",
@@ -36,7 +60,7 @@
         "revision": "835087ee98ec1da8f8bd8f4cda5104765bb4368e",
         "sha256": "9a0d96ccb6aeaa3846635dc54f5d442956e7484c292024e0ef5dbe6cf6b09f81"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "12ae85dc8dc3dd24efd7722d07c0cd9f038361267b80ead9bf95559811d036a5"
     }
   }
